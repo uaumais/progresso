@@ -261,6 +261,10 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
 .tile img{opacity:0;transition:opacity .4s}.tile img.ok{opacity:1}
 .s-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease-in-out}
 .s-main img.on{opacity:1}
+.s-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s;z-index:0;pointer-events:none}
+.s-vid.on{opacity:1}
+.tplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(240,122,18,.92);color:#fff;font-style:normal;font-size:12px;padding-left:2px;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+#lbVid{max-width:min(1800px,100%);max-height:calc(100svh - 170px);border-radius:12px;background:#000}
 .s-arrow{position:absolute;top:50%;z-index:3;width:clamp(40px,3.2vw,48px);height:clamp(40px,3.2vw,48px);border-radius:50%;border:0;background:rgba(16,35,26,.55);color:var(--white);display:grid;place-items:center;cursor:pointer;transform:translateY(-50%);opacity:0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,opacity .3s}
 .s-main:hover .s-arrow,.s-arrow:focus-visible{opacity:1}
 @media (hover:none){.s-arrow{opacity:.85}}
@@ -421,6 +425,7 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Render ampliado">
   <button class="tbtn lb-close" id="lbClose" type="button">Fechar ✕</button>
   <img id="lbImg" alt="">
+  <video id="lbVid" controls playsinline hidden></video>
   <p class="lb-cap" id="lbCap"></p>
   <div class="lb-ctrl"><button class="tbtn" id="lbPrev" type="button">‹ Anterior</button><button class="tbtn" id="lbNext" type="button">Próximo ›</button></div>
 </div>
@@ -479,6 +484,8 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
     espaco:['mapa_setores',65.5,70], instituicoes:['mapa_setores',62,23], shows:['mapa_setores',39,32],
     alimentacao:['mapa_setores',11,54]
   };
+  /* gallery items that are videos: poster lives at img/r/<id>.jpg */
+  const VIDS = { vid_palco_telas:'video/palco_telas.mp4' };
   const SECTORS = [
     { id:'planta', name:'Planta Baixa Geral', where:'Implantação do evento na Fazenda Progresso', plan:true,
       lead:'Da entrada pela rodovia ao circuito de campo: os dezesseis pontos do evento sobre a vista aérea da fazenda. Clique em um número para visitar o setor.',
@@ -520,7 +527,7 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
       lead:'Palco com frontão Dia de Campo e painéis de LED, camarote elevado e estandartes Semear, Cultivar e Progredir.',
       spec:['Palco com frontão Dia de Campo','Painel de LED central e laterais','Camarote elevado com gradil de vidro','Cubo de LED suspenso','Estandartes da campanha'],
       videosTop:[['video/palco_simulacao','Vídeo simulação palco']],
-      imgs:R('shows2',12).concat(['mapa_tags']) },
+      imgs:['vid_palco_telas'].concat(R('shows2',12)).concat(['mapa_tags']) },
     { id:'alimentacao', name:'Alimentação', where:'Galpão de refeições',
       lead:'Salão de mesas redondas com cadeiras de madeira, ilha central de buffet e grãos expostos como decoração.',
       spec:['Mesas redondas','Cadeiras de madeira','Ilha de buffet central','Grãos em exposição','Bancada de apoio'],
@@ -568,14 +575,14 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
         <div class="s-video-box"><video src="${v[0]}.mp4" poster="${v[0]}.jpg" controls playsinline preload="metadata" aria-label="${esc(v[1])}"></video></div>
       </figure>`).join('')}
       ${s.plan ? planBody(s) : `<div class="s-shell"><div class="frame"><figure class="s-main">
-        <img class="on" src="img/r/${s.imgs[0]}.jpg" alt="${esc(s.name)}, imagem 1" loading="lazy"><img src="img/r/${s.imgs[1 % s.imgs.length]}.jpg" alt="" loading="lazy">
+        <img class="on" src="img/r/${s.imgs[0]}.jpg" alt="${esc(s.name)}, imagem 1" loading="lazy"><img src="img/r/${s.imgs[1 % s.imgs.length]}.jpg" alt="" loading="lazy">${s.imgs.some(f=>VIDS[f]) ? `<video class="s-vid" muted playsinline preload="metadata" aria-hidden="true"></video>` : ''}
         <div class="s-run" aria-hidden="true"><i></i></div>
         <button class="s-main-btn" type="button" aria-label="Ampliar a imagem"></button>
         ${s.imgs.length > 1 ? `<button class="s-arrow prev" type="button" aria-label="Imagem anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="s-arrow next" type="button" aria-label="Próxima imagem"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}
       </figure></div></div>
       <p class="s-cap"><span class="s-file">${esc(s.name)} · vista 01</span><span class="s-count">01 / ${pad(s.imgs.length)}</span></p>
       <div class="s-mosaic" data-stop-el role="group" aria-label="Imagens de ${esc(s.name)}">
-        ${s.imgs.map((f,i)=>`<button class="tile" type="button" style="--i:${i % 7}" data-i="${i}" aria-pressed="${i===0}" aria-label="Mostrar imagem ${i+1} de ${esc(s.name)}"><img src="img/t/r/${f}.jpg" alt="" loading="lazy"></button>`).join('')}
+        ${s.imgs.map((f,i)=>`<button class="tile" type="button" style="--i:${i % 7}" data-i="${i}" aria-pressed="${i===0}" aria-label="Mostrar imagem ${i+1} de ${esc(s.name)}"><img src="img/t/r/${f}.jpg" alt="" loading="lazy">${VIDS[f] ? '<em class="tplay" aria-hidden="true">▶</em>' : ''}</button>`).join('')}
       </div>
       ${(s.videos||[]).map(v=>`<figure class="s-video" data-stop-el>
         <figcaption><span class="s-video-tag">Vídeo</span>${esc(v[1])}</figcaption>
@@ -604,8 +611,10 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
       $('.s-main-btn', sec).addEventListener('click', ()=>openLb(s, 0));
       return;
     }
-    const main = $('.s-main', sec), imgs = $$('.s-main > img', sec), count = $('.s-count', sec), file = $('.s-file', sec), run = $('.s-run i', sec);
+    const main = $('.s-main', sec), imgs = $$('.s-main > img', sec), count = $('.s-count', sec), file = $('.s-file', sec), run = $('.s-run i', sec), vid = $('.s-vid', sec);
     let front = 0, token = 0, timer = null, visible = false;
+    const isVid = () => !!VIDS[s.imgs[s.cur]];
+    if(vid) vid.addEventListener('ended', ()=>{ if(isVid() && visible && lb.hidden) s.show(s.cur + 1); });
     s.cur = 0;
     s.show = i => {
       s.cur = (i + s.imgs.length) % s.imgs.length;
@@ -618,6 +627,10 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
       };
       if(back.getAttribute('src') === src && back.complete){ done(); }
       else { back.src = src; back.decode ? back.decode().then(done, done) : (back.onload = done); }
+      if(vid){
+        if(VIDS[s.imgs[s.cur]]){ if(!vid.src.endsWith(VIDS[s.imgs[s.cur]])) vid.src = VIDS[s.imgs[s.cur]]; vid.currentTime = 0; vid.classList.add('on'); }
+        else { vid.pause(); vid.classList.remove('on'); }
+      }
       count.textContent = `${pad(s.cur+1)} / ${pad(s.imgs.length)}`;
       file.textContent = `${s.name} · vista ${pad(s.cur+1)}`;
       $$('.tile', sec).forEach(t=>t.setAttribute('aria-pressed', String(+t.dataset.i === s.cur)));
@@ -626,7 +639,16 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
     const DUR = 10000;
     s.restart = () => {
       clearTimeout(timer); run.classList.remove('go');
-      if(!visible || !lb.hidden || document.hidden || s.imgs.length < 2) return;
+      const live = visible && lb.hidden && !document.hidden;
+      if(vid && isVid()){
+        if(!live){ vid.pause(); return; }
+        if(!vid.src.endsWith(VIDS[s.imgs[s.cur]])){ vid.src = VIDS[s.imgs[s.cur]]; vid.classList.add('on'); }
+        vid.classList.add('on');
+        const go = () => { const d = (vid.duration && isFinite(vid.duration) ? vid.duration - vid.currentTime : 12) * 1000; run.style.transition = 'none'; run.classList.remove('go'); void run.offsetWidth; run.style.transition = ''; run.style.setProperty('--dur', d + 'ms'); run.classList.add('go'); };
+        const pr = vid.play(); if(pr && pr.then) pr.then(go, ()=>{}); else go();
+        return;
+      }
+      if(!live || s.imgs.length < 2) return;
       void run.offsetWidth; run.style.setProperty('--dur', DUR + 'ms'); run.classList.add('go');
       timer = setTimeout(()=> s.show(s.cur + 1), DUR);
     };
@@ -678,12 +700,14 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
   let lbS = null, lbI = 0, lastFocus = null;
   function openLb(s, i){
     lbS = s; lbI = (i + s.imgs.length) % s.imgs.length;
-    lbImg.src = 'img/r/' + s.imgs[lbI] + '.jpg'; lbImg.alt = `${s.name}, imagem ${lbI+1}`;
+    const lv = $('#lbVid'), vsrc = VIDS[s.imgs[lbI]];
+    if(vsrc){ lbImg.hidden = true; lv.hidden = false; lv.src = vsrc; lv.play().catch(()=>{}); }
+    else { lv.pause(); lv.hidden = true; lv.removeAttribute('src'); lbImg.hidden = false; lbImg.src = 'img/r/' + s.imgs[lbI] + '.jpg'; lbImg.alt = `${s.name}, imagem ${lbI+1}`; }
     lbCap.innerHTML = `<b>${s.n}</b>${esc(s.name)} · vista ${pad(lbI+1)} de ${pad(s.imgs.length)}`;
     SECTORS.forEach(x=>x.restart());
     if(lb.hidden){ lastFocus = document.activeElement; lb.hidden = false; $('#lbClose').focus(); }
   }
-  function closeLb(){ lb.hidden = true; if(lbS) lbS.show(lbI); if(lastFocus) lastFocus.focus(); }
+  function closeLb(){ const lv = $('#lbVid'); lv.pause(); lb.hidden = true; if(lbS) lbS.show(lbI); if(lastFocus) lastFocus.focus(); }
   $('#lbClose').addEventListener('click', closeLb);
   $('#lbPrev').addEventListener('click', ()=>openLb(lbS, lbI-1));
   $('#lbNext').addEventListener('click', ()=>openLb(lbS, lbI+1));
