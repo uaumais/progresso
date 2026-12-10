@@ -308,8 +308,9 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
 }
 /* sector video */
 .s-video{margin:34px 0 0}
+.s-video.lead{margin:0 0 34px}
 .s-video figcaption{width:min(100%, calc((100svh - 250px) * 1.7778));margin-inline:auto!important;display:flex;align-items:center;gap:12px;margin:0 0 14px;font-family:var(--head);font-size:clamp(20px,1.8vw,28px);font-weight:300;letter-spacing:-.02em;color:var(--green)}
-.s-video-tag{font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:0;color:var(--white);background:var(--green);border-radius:999px;padding:4px 10px}
+.s-video-tag{font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:0;color:var(--white);background:var(--green);border-radius:999px;padding:4px 10px}
 .s-video-box{position:relative;aspect-ratio:16/9;width:min(100%, calc((100svh - 250px) * 1.7778));margin:0 auto;border-radius:10px;overflow:hidden;background:#0C1B13;box-shadow:0 1px 2px rgba(16,35,26,.08),0 30px 60px -30px rgba(16,35,26,.55)}
 .s-video-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* aerial sector map */
@@ -518,6 +519,7 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
     { id:'shows', name:'Área de Shows', where:'Galpão de palco',
       lead:'Palco com frontão Dia de Campo e painéis de LED, camarote elevado e estandartes Semear, Cultivar e Progredir.',
       spec:['Palco com frontão Dia de Campo','Painel de LED central e laterais','Camarote elevado com gradil de vidro','Cubo de LED suspenso','Estandartes da campanha'],
+      videosTop:[['video/palco_simulacao','Vídeo simulação palco']],
       imgs:R('shows2',12).concat(['mapa_tags']) },
     { id:'alimentacao', name:'Alimentação', where:'Galpão de refeições',
       lead:'Salão de mesas redondas com cadeiras de madeira, ilha central de buffet e grãos expostos como decoração.',
@@ -561,6 +563,10 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
         <div class="s-aside">${LOC[s.id] ? `<button class="loc" type="button" data-go="planta" aria-label="Localização de ${esc(s.name)} na planta geral. Ver planta"><span class="loc-map"><img src="img/t/r/${LOC[s.id][0]}.jpg" alt="" loading="lazy"><i style="left:${LOC[s.id][1]}%;top:${LOC[s.id][2]}%"></i></span><span class="loc-tx"><small>Localização</small>Ver na planta →</span></button>` : ''}${trail(s.i)}</div>
         ${s.spec.length ? '' : '<!-- -->'}<ul class="s-spec"${s.spec.length ? '' : ' hidden'}>${s.spec.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
       </header>
+      ${(s.videosTop||[]).map(v=>`<figure class="s-video lead" data-stop-el>
+        <figcaption><span class="s-video-tag">${esc(v[1])}</span></figcaption>
+        <div class="s-video-box"><video src="${v[0]}.mp4" poster="${v[0]}.jpg" controls playsinline preload="metadata" aria-label="${esc(v[1])}"></video></div>
+      </figure>`).join('')}
       ${s.plan ? planBody(s) : `<div class="s-shell"><div class="frame"><figure class="s-main">
         <img class="on" src="img/r/${s.imgs[0]}.jpg" alt="${esc(s.name)}, imagem 1" loading="lazy"><img src="img/r/${s.imgs[1 % s.imgs.length]}.jpg" alt="" loading="lazy">
         <div class="s-run" aria-hidden="true"><i></i></div>
