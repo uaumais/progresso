@@ -310,7 +310,7 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
 .s-video{margin:34px 0 0}
 .s-video.lead{margin:0 0 34px}
 .s-video figcaption{width:min(100%, calc((100svh - 250px) * 1.7778));margin-inline:auto!important;display:flex;align-items:center;gap:12px;margin:0 0 14px;font-family:var(--head);font-size:clamp(20px,1.8vw,28px);font-weight:300;letter-spacing:-.02em;color:var(--green)}
-.s-video-tag{font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:0;color:var(--white);background:var(--green);border-radius:999px;padding:4px 10px}
+.s-video-tag{font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:0;color:var(--white);background:#F07A12;box-shadow:0 6px 16px -8px rgba(240,122,18,.8);border-radius:999px;padding:4px 10px}
 .s-video-box{position:relative;aspect-ratio:16/9;width:min(100%, calc((100svh - 250px) * 1.7778));margin:0 auto;border-radius:10px;overflow:hidden;background:#0C1B13;box-shadow:0 1px 2px rgba(16,35,26,.08),0 30px 60px -30px rgba(16,35,26,.55)}
 .s-video-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* aerial sector map */
@@ -658,6 +658,21 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
   }
 
   document.addEventListener('play', e=>{ if(e.target.tagName==='VIDEO') $$('video').forEach(v=>{ if(v!==e.target) v.pause(); }); }, true);
+
+  /* lead videos play on their own when scrolled into view (muted if the browser requires it) */
+  if('IntersectionObserver' in window){
+    const vo = new IntersectionObserver(es=>es.forEach(en=>{
+      const v = en.target;
+      if(en.isIntersecting && en.intersectionRatio >= .6){
+        if(v.paused && !v.ended && !v._userPaused){ const pr = v.play(); if(pr && pr.catch) pr.catch(()=>{ v.muted = true; v.play().catch(()=>{}); }); }
+      } else if(!v.paused){ v._auto = true; v.pause(); }
+    }), {threshold:[0,.6]});
+    $$('.s-video.lead video').forEach(v=>{
+      v.addEventListener('pause', ()=>{ if(!v._auto && !v.ended) v._userPaused = true; v._auto = false; });
+      v.addEventListener('play', ()=>{ v._userPaused = false; });
+      vo.observe(v);
+    });
+  }
 
   /* ---------- lightbox ---------- */
   let lbS = null, lbI = 0, lastFocus = null;
