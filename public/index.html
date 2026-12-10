@@ -498,7 +498,7 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
     { id:'expositores', name:'Expositores', where:'Galpão principal',
       lead:'Stands modulares com frontão de madeira no padrão do evento, cubo de LED suspenso e lounges entre as ilhas.',
       spec:['Stands modulares padronizados','Frontão de madeira com a marca','Cubo de LED suspenso','Lounge com bancos de madeira','Mesas bistrô','Ilhas de buffet'],
-      imgs:R('expositores',15) },
+      imgs:R('expositores',15).concat(['mapa_tags']) },
     { id:'espaco', name:'Espaço Progresso', where:'Fundo do galpão principal',
       lead:'A casa da marca: frontão Progresso Sementes, deck elevado, galeria com as obras da campanha e a Estação Progresso.',
       spec:['Casa com frontão Progresso Sementes','Deck elevado','Galeria de quadros da campanha','Estação Progresso','Estantes de produto','Lounge'],
@@ -506,11 +506,11 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
     { id:'instituicoes', name:'Espaço Instituições', where:'Galpão principal',
       lead:'Balcão linear para as instituições parceiras, com painel Dia de Campo ao centro e parede de big bags ao fundo.',
       spec:['Balcão linear “Instituições”','Painel Dia de Campo central','Parede de big bags','Lounge em madeira'],
-      imgs:R('inst2',3) },
+      imgs:R('inst2',3).concat(['mapa_tags']) },
     { id:'hall', name:'Concentração Campo', where:'Galpão de acesso à lavoura',
       lead:'Uma parede de big bags vira galeria: quadros da campanha, painel Dia de Campo e mesas bistrô antes da saída para o campo.',
       spec:['Portal de setor','Parede de big bags com quadros','Painel Dia de Campo','Mesas bistrô'],
-      imgs:R('hall',4) },
+      imgs:R('hall',4).concat(['mapa_tags']) },
     { id:'campo', name:'Campo', where:'Área demonstrativa externa',
       lead:'Tendas em treliça metálica ao longo das parcelas, com placas de variedade, plateia e vitrines de produto.',
       spec:['Saída do galpão para a lavoura','Tendas em treliça metálica','Placas de variedade','Plateia com cadeiras','Vitrines de produto','Parcelas identificadas'],
@@ -518,11 +518,11 @@ kbd{font-family:var(--font);border:1px solid rgba(236,204,128,.5);border-radius:
     { id:'shows', name:'Área de Shows', where:'Galpão de palco',
       lead:'Palco com frontão Dia de Campo e painéis de LED, camarote elevado e estandartes Semear, Cultivar e Progredir.',
       spec:['Palco com frontão Dia de Campo','Painel de LED central e laterais','Camarote elevado com gradil de vidro','Cubo de LED suspenso','Estandartes da campanha'],
-      imgs:R('shows2',12) },
+      imgs:R('shows2',12).concat(['mapa_tags']) },
     { id:'alimentacao', name:'Alimentação', where:'Galpão de refeições',
       lead:'Salão de mesas redondas com cadeiras de madeira, ilha central de buffet e grãos expostos como decoração.',
       spec:['Mesas redondas','Cadeiras de madeira','Ilha de buffet central','Grãos em exposição','Bancada de apoio'],
-      imgs:R('alimentacao',5) }
+      imgs:R('alimentacao',5).concat(['mapa_tags']) }
   ];
   SECTORS.forEach((s,i)=>{ s.n = pad(i+1); s.i = i; });
   { const e = PLAN.find(p=>p[4]==='entrada'); if(e){ LOC.entrada[1] = e[2]; LOC.entrada[2] = e[3]; } }
